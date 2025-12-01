@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useGroup } from '../hooks/useGroup';
-import { User, TimerSession } from '../types';
+import { User } from '../types';
 import './GroupPanel.css';
 
 interface GroupPanelProps {
@@ -75,7 +75,7 @@ const GroupPanel: React.FC<GroupPanelProps> = ({
     }
   };
 
-  const getSessionProgress = (member: User) => {
+  const getSessionProgress = () => {
     // 模拟进度计算
     return Math.random();
   };
@@ -148,10 +148,10 @@ const GroupPanel: React.FC<GroupPanelProps> = ({
                         {Math.floor(Math.random() * 25) + 1}分钟
                       </div>
                       <div className="progress-bar">
-                        <div 
+                        <div
                           className="progress-fill"
-                          style={{ 
-                            width: `${getSessionProgress(member) * 100}%`,
+                          style={{
+                            width: `${getSessionProgress() * 100}%`,
                             backgroundColor: getStatusColor(member.currentStatus)
                           }}
                         ></div>

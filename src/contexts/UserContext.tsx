@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { User, AppSettings, DEFAULT_SETTINGS } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 

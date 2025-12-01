@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Group, User, TimerSession, WebSocketMessage } from '../types';
+import { useState, useEffect } from 'react';
+import { Group, User } from '../types';
 
 interface UseGroupReturn {
   currentGroup: Group | null;
@@ -64,7 +64,7 @@ export const useGroup = (): UseGroupReturn => {
   const [error, setError] = useState<string | null>(null);
 
   // 模拟WebSocket连接
-  const [wsConnection, setWsConnection] = useState<WebSocket | null>(null);
+  const wsConnection = useState<WebSocket | null>(null)[0];
 
   useEffect(() => {
     // 初始化WebSocket连接（模拟）
@@ -152,7 +152,7 @@ export const useGroup = (): UseGroupReturn => {
     }
   };
 
-  const leaveGroup = async (groupId: string): Promise<void> => {
+  const leaveGroup = async (_groupId: string): Promise<void> => {
     setIsLoading(true);
     
     try {

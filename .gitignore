@@ -1,1 +1,39 @@
-node_modules
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vite/Build output
+dist/
+build/
+.out/
+.next/
+.vercel/
+.netlify/
+
+# Logs
+*.log
+
+# dotenv environment variables
+.env*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Others
+coverage/
+.svelte-kit/
+*.local
+

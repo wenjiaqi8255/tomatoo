@@ -6,12 +6,12 @@ import Timer from '../components/Timer';
 import GroupPanel from '../components/GroupPanel';
 import StatsCard from '../components/StatsCard';
 import AchievementModal from '../components/AchievementModal';
-import { TimerSession, User, Achievement } from '../types';
+import { TimerSession, Achievement } from '../types';
 
 const HomePage: React.FC = () => {
-  const { currentUser, settings } = useUserContext();
-  const { currentSession, isRunning } = useTimerContext();
-  const { currentGroup, groupMembers } = useGroupContext();
+  const { currentUser } = useUserContext();
+  useTimerContext();
+  const { } = useGroupContext();
   
   const [showAchievement, setShowAchievement] = useState(false);
   const [achievementData, setAchievementData] = useState<Achievement | null>(null);

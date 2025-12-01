@@ -1,28 +1,24 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTimer } from '../hooks/useTimer';
 import { TimerComponentProps } from '../types';
 import './Timer.css';
 
-const Timer: React.FC<TimerComponentProps> = ({ 
-  onSessionComplete, 
-  onSessionStart, 
-  onSessionPause 
+const Timer: React.FC<TimerComponentProps> = ({
+  onSessionStart,
+  onSessionPause
 }) => {
   const {
     timeRemaining,
     isRunning,
     currentSession,
     sessionType,
-    startTimer,
-    pauseTimer,
     resetTimer,
     toggleTimer
   } = useTimer();
 
   const [displayTime, setDisplayTime] = useState('25:00');
   const [progress, setProgress] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
+  
   useEffect(() => {
     const minutes = Math.floor(timeRemaining / 60);
     const seconds = timeRemaining % 60;
@@ -41,33 +37,8 @@ const Timer: React.FC<TimerComponentProps> = ({
     }
   }, [currentSession, isRunning, onSessionStart, onSessionPause]);
 
-  const handleComplete = () => {
-    if (currentSession) {
-      onSessionComplete?.(currentSession);
-      playNotificationSound();
-    }
-  };
-
-  const playNotificationSound = () => {
-    // 创建简单的提示音
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-    oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.2);
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
-  };
-
+  
+  
   const getStatusColor = () => {
     switch (sessionType) {
       case 'work': return 'var(--tomato-red)';

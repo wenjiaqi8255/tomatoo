@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { TimerSession, StartTimerRequest } from '../types';
+import { TimerSession } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
 interface UseTimerReturn {
@@ -18,8 +18,7 @@ export const useTimer = (): UseTimerReturn => {
   const [isRunning, setIsRunning] = useState(false);
   const [currentSession, setCurrentSession] = useState<TimerSession | null>(null);
   const [sessionType, setSessionType] = useState<'work' | 'break' | 'longbreak'>('work');
-  const [completedSessions, setCompletedSessions] = useState(0);
-  
+    
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
   const pausedTimeRef = useRef<number>(0);
@@ -81,15 +80,8 @@ export const useTimer = (): UseTimerReturn => {
 
           // 自动切换到下一个会话类型
           if (type === 'work') {
-            setCompletedSessions(prev => {
-              const newCount = prev + 1;
-              if (newCount % 4 === 0) {
-                setTimeout(() => startTimer('longbreak'), 1000);
-              } else {
-                setTimeout(() => startTimer('break'), 1000);
-              }
-              return newCount;
-            });
+            // 简化处理，直接切换到休息
+            setTimeout(() => startTimer('break'), 1000);
           } else {
             setTimeout(() => startTimer('work'), 1000);
           }
