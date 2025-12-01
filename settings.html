@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - 番茄钟协作工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tomato-red: #E74C3C;
+            --mint-green: #2ECC71;
+            --cream-white: #FDFEFE;
+            --dark-gray: #2C3E50;
+            --gold-yellow: #F39C12;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #FDFEFE 0%, #F8F9FA 100%);
+            min-height: 100vh;
+        }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--tomato-red);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--tomato-red);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .settings-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .settings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #BDC3C7;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-switch.active {
+            background: var(--tomato-red);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(30px);
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #E8E8E8;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--tomato-red);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--tomato-red);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--tomato-red), #C0392B);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--dark-gray);
+            border: 2px solid #E8E8E8;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--tomato-red);
+            color: var(--tomato-red);
+        }
+        
+        .theme-option {
+            width: 80px;
+            height: 60px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .theme-option.active {
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(231, 76, 60, 0.3);
+        }
+        
+        .theme-option::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-option.active::after {
+            opacity: 1;
+        }
+        
+        .notification-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--tomato-red);
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification-toast.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-red-400 to-red-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">🍅</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">番茄钟</span>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 font-medium">首页</a>
+                    <a href="stats.html" class="nav-link text-gray-700 font-medium">统计</a>
+                    <a href="settings.html" class="nav-link text-red-500 font-medium">设置</a>
+                    <a href="about.html" class="nav-link text-gray-700 font-medium">关于</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 页面标题 -->
+        <section class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">设置</h1>
+            <p class="text-gray-600">个性化你的番茄钟体验</p>
+        </section>
+
+        <!-- 个人资料设置 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">个人资料</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">昵称</label>
+                    <input type="text" id="user-name" value="专注达人" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">头像</label>
+                    <div class="flex items-center space-x-4">
+                        <div id="current-avatar" class="text-4xl">😊</div>
+                        <button id="change-avatar" class="btn-secondary">更换头像</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 时间设置 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">时间设置</h2>
+            <div class="space-y-6">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-medium text-gray-700">工作时间</label>
+                        <span id="work-time-value" class="text-sm text-gray-600">25 分钟</span>
+                    </div>
+                    <input type="range" id="work-time-slider" class="slider" 
+                           min="15" max="60" value="25" step="5">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>15分钟</span>
+                        <span>60分钟</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-medium text-gray-700">休息时间</label>
+                        <span id="break-time-value" class="text-sm text-gray-600">5 分钟</span>
+                    </div>
+                    <input type="range" id="break-time-slider" class="slider" 
+                           min="3" max="15" value="5" step="1">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>3分钟</span>
+                        <span>15分钟</span>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-medium text-gray-700">长休息时间</label>
+                        <span id="long-break-time-value" class="text-sm text-gray-600">15 分钟</span>
+                    </div>
+                    <input type="range" id="long-break-time-slider" class="slider" 
+                           min="10" max="30" value="15" step="5">
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>10分钟</span>
+                        <span>30分钟</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通知设置 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">通知设置</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">桌面通知</div>
+                        <div class="text-sm text-gray-600">番茄钟结束时显示桌面通知</div>
+                    </div>
+                    <div class="toggle-switch active" id="desktop-notifications"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">声音提醒</div>
+                        <div class="text-sm text-gray-600">播放提示音提醒</div>
+                    </div>
+                    <div class="toggle-switch active" id="sound-notifications"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">小组通知</div>
+                        <div class="text-sm text-gray-600">成员加入或完成时通知</div>
+                    </div>
+                    <div class="toggle-switch active" id="group-notifications"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主题设置 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">主题设置</h2>
+            <div class="grid grid-cols-4 md:grid-cols-6 gap-4">
+                <div class="text-center">
+                    <div class="theme-option active" data-theme="tomato" 
+                         style="background: linear-gradient(135deg, #E74C3C, #C0392B);"></div>
+                    <div class="text-sm text-gray-600 mt-2">番茄红</div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-option" data-theme="mint" 
+                         style="background: linear-gradient(135deg, #2ECC71, #27AE60);"></div>
+                    <div class="text-sm text-gray-600 mt-2">薄荷绿</div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-option" data-theme="ocean" 
+                         style="background: linear-gradient(135deg, #3498DB, #2980B9);"></div>
+                    <div class="text-sm text-gray-600 mt-2">海洋蓝</div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-option" data-theme="sunset" 
+                         style="background: linear-gradient(135deg, #F39C12, #E67E22);"></div>
+                    <div class="text-sm text-gray-600 mt-2">日落橙</div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-option" data-theme="purple" 
+                         style="background: linear-gradient(135deg, #9B59B6, #8E44AD);"></div>
+                    <div class="text-sm text-gray-600 mt-2">优雅紫</div>
+                </div>
+                <div class="text-center">
+                    <div class="theme-option" data-theme="dark" 
+                         style="background: linear-gradient(135deg, #34495E, #2C3E50);"></div>
+                    <div class="text-sm text-gray-600 mt-2">深空灰</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 高级设置 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">高级设置</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">自动开始休息</div>
+                        <div class="text-sm text-gray-600">工作时间结束后自动开始休息</div>
+                    </div>
+                    <div class="toggle-switch" id="auto-break"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">自动开始工作</div>
+                        <div class="text-sm text-gray-600">休息时间结束后自动开始工作</div>
+                    </div>
+                    <div class="toggle-switch" id="auto-work"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">浏览器标题显示倒计时</div>
+                        <div class="text-sm text-gray-600">在浏览器标签页显示剩余时间</div>
+                    </div>
+                    <div class="toggle-switch active" id="title-countdown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据管理 -->
+        <div class="settings-card mb-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">数据管理</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">导出数据</div>
+                        <div class="text-sm text-gray-600">下载你的专注数据</div>
+                    </div>
+                    <button class="btn-secondary" id="export-data">导出</button>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium text-gray-800">清除数据</div>
+                        <div class="text-sm text-gray-600">删除所有本地数据</div>
+                    </div>
+                    <button class="btn-secondary text-red-500 border-red-200 hover:border-red-500" id="clear-data">清除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 保存按钮 -->
+        <div class="text-center">
+            <button class="btn-primary" id="save-settings">保存设置</button>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-50 border-t border-gray-200 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-600">© 2025 番茄钟协作工具. 专注让每一天都更有价值</p>
+        </div>
+    </footer>
+
+    <!-- 通知提示 -->
+    <div id="notification-toast" class="notification-toast">
+        <div class="flex items-center space-x-3">
+            <div class="text-2xl">✅</div>
+            <div>
+                <div class="font-medium text-gray-800">设置已保存</div>
+                <div class="text-sm text-gray-600">你的设置已成功保存</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 头像选择模态框 -->
+    <div id="avatar-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md mx-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">选择头像</h3>
+            <div class="grid grid-cols-4 gap-4 mb-6" id="avatar-grid">
+                <!-- 头像选项将通过JavaScript生成 -->
+            </div>
+            <div class="text-center">
+                <button id="close-avatar-modal" class="btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 设置页面逻辑
+        class SettingsPage {
+            constructor() {
+                this.settings = this.loadSettings();
+                this.avatars = ['😊', '😎', '🤓', '😄', '🥳', '😍', '🤔', '😴', '😇', '🤗', '😋', '😛', '😜', '🤪', '😝', '🤑'];
+                this.initializeElements();
+                this.bindEvents();
+                this.loadCurrentSettings();
+            }
+            
+            loadSettings() {
+                const saved = localStorage.getItem('pomodoroSettings');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+                
+                return {
+                    userName: '专注达人',
+                    userAvatar: '😊',
+                    workTime: 25,
+                    breakTime: 5,
+                    longBreakTime: 15,
+                    desktopNotifications: true,
+                    soundNotifications: true,
+                    groupNotifications: true,
+                    theme: 'tomato',
+                    autoBreak: false,
+                    autoWork: false,
+                    titleCountdown: true
+                };
+            }
+            
+            initializeElements() {
+                this.userNameInput = document.getElementById('user-name');
+                this.currentAvatar = document.getElementById('current-avatar');
+                this.changeAvatarBtn = document.getElementById('change-avatar');
+                this.avatarModal = document.getElementById('avatar-modal');
+                this.avatarGrid = document.getElementById('avatar-grid');
+                this.closeAvatarModal = document.getElementById('close-avatar-modal');
+                this.saveSettingsBtn = document.getElementById('save-settings');
+                this.notificationToast = document.getElementById('notification-toast');
+            }
+            
+            bindEvents() {
+                // 时间滑块
+                this.bindSlider('work-time', 'workTime', '分钟');
+                this.bindSlider('break-time', 'breakTime', '分钟');
+                this.bindSlider('long-break-time', 'longBreakTime', '分钟');
+                
+                // 切换开关
+                this.bindToggle('desktop-notifications', 'desktopNotifications');
+                this.bindToggle('sound-notifications', 'soundNotifications');
+                this.bindToggle('group-notifications', 'groupNotifications');
+                this.bindToggle('auto-break', 'autoBreak');
+                this.bindToggle('auto-work', 'autoWork');
+                this.bindToggle('title-countdown', 'titleCountdown');
+                
+                // 主题选择
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.settings.theme = e.target.dataset.theme;
+                    });
+                });
+                
+                // 头像选择
+                this.changeAvatarBtn.addEventListener('click', () => this.showAvatarModal());
+                this.closeAvatarModal.addEventListener('click', () => this.hideAvatarModal());
+                
+                // 数据管理
+                document.getElementById('export-data').addEventListener('click', () => this.exportData());
+                document.getElementById('clear-data').addEventListener('click', () => this.clearData());
+                
+                // 保存设置
+                this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
+                
+                // 用户名输入
+                this.userNameInput.addEventListener('input', (e) => {
+                    this.settings.userName = e.target.value;
+                });
+            }
+            
+            bindSlider(sliderId, settingKey, unit) {
+                const slider = document.getElementById(`${sliderId}-slider`);
+                const valueDisplay = document.getElementById(`${sliderId}-value`);
+                
+                slider.addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    this.settings[settingKey] = value;
+                    valueDisplay.textContent = `${value} ${unit}`;
+                });
+            }
+            
+            bindToggle(toggleId, settingKey) {
+                const toggle = document.getElementById(toggleId);
+                
+                toggle.addEventListener('click', () => {
+                    toggle.classList.toggle('active');
+                    this.settings[settingKey] = toggle.classList.contains('active');
+                });
+            }
+            
+            loadCurrentSettings() {
+                // 加载用户名和头像
+                this.userNameInput.value = this.settings.userName;
+                this.currentAvatar.textContent = this.settings.userAvatar;
+                
+                // 加载时间设置
+                document.getElementById('work-time-slider').value = this.settings.workTime;
+                document.getElementById('work-time-value').textContent = `${this.settings.workTime} 分钟`;
+                document.getElementById('break-time-slider').value = this.settings.breakTime;
+                document.getElementById('break-time-value').textContent = `${this.settings.breakTime} 分钟`;
+                document.getElementById('long-break-time-slider').value = this.settings.longBreakTime;
+                document.getElementById('long-break-time-value').textContent = `${this.settings.longBreakTime} 分钟`;
+                
+                // 加载切换开关状态
+                this.updateToggle('desktop-notifications', this.settings.desktopNotifications);
+                this.updateToggle('sound-notifications', this.settings.soundNotifications);
+                this.updateToggle('group-notifications', this.settings.groupNotifications);
+                this.updateToggle('auto-break', this.settings.autoBreak);
+                this.updateToggle('auto-work', this.settings.autoWork);
+                this.updateToggle('title-countdown', this.settings.titleCountdown);
+                
+                // 加载主题
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.classList.remove('active');
+                    if (option.dataset.theme === this.settings.theme) {
+                        option.classList.add('active');
+                    }
+                });
+            }
+            
+            updateToggle(toggleId, isActive) {
+                const toggle = document.getElementById(toggleId);
+                if (isActive) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            }
+            
+            showAvatarModal() {
+                this.avatarGrid.innerHTML = '';
+                this.avatars.forEach(avatar => {
+                    const div = document.createElement('div');
+                    div.className = 'text-3xl cursor-pointer p-2 rounded-lg hover:bg-gray-100 transition-all text-center';
+                    div.textContent = avatar;
+                    div.addEventListener('click', () => {
+                        this.settings.userAvatar = avatar;
+                        this.currentAvatar.textContent = avatar;
+                        this.hideAvatarModal();
+                    });
+                    this.avatarGrid.appendChild(div);
+                });
+                
+                this.avatarModal.classList.remove('hidden');
+                
+                // 动画效果
+                anime({
+                    targets: this.avatarModal.querySelector('.bg-white'),
+                    scale: [0.8, 1],
+                    opacity: [0, 1],
+                    duration: 300,
+                    easing: 'easeOutQuad'
+                });
+            }
+            
+            hideAvatarModal() {
+                this.avatarModal.classList.add('hidden');
+            }
+            
+            saveSettings() {
+                localStorage.setItem('pomodoroSettings', JSON.stringify(this.settings));
+                this.showNotification();
+                
+                // 动画效果
+                anime({
+                    targets: this.saveSettingsBtn,
+                    scale: [1, 0.95, 1],
+                    duration: 200,
+                    easing: 'easeOutQuad'
+                });
+            }
+            
+            showNotification() {
+                this.notificationToast.classList.add('show');
+                
+                setTimeout(() => {
+                    this.notificationToast.classList.remove('show');
+                }, 3000);
+            }
+            
+            exportData() {
+                const stats = localStorage.getItem('pomodoroStats');
+                const settings = localStorage.getItem('pomodoroSettings');
+                
+                const data = {
+                    stats: stats ? JSON.parse(stats) : {},
+                    settings: settings ? JSON.parse(settings) : {},
+                    exportDate: new Date().toISOString()
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pomodoro-data-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.showNotification();
+            }
+            
+            clearData() {
+                if (confirm('确定要清除所有数据吗？此操作不可恢复。')) {
+                    localStorage.removeItem('pomodoroStats');
+                    localStorage.removeItem('pomodoroSettings');
+                    
+                    this.showNotification();
+                    
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                }
+            }
+        }
+        
+        // 初始化设置页面
+        document.addEventListener('DOMContentLoaded', () => {
+            new SettingsPage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计数据 - 番茄钟协作工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tomato-red: #E74C3C;
+            --mint-green: #2ECC71;
+            --cream-white: #FDFEFE;
+            --dark-gray: #2C3E50;
+            --gold-yellow: #F39C12;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #FDFEFE 0%, #F8F9FA 100%);
+            min-height: 100vh;
+        }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--tomato-red);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--tomato-red);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .achievement-badge {
+            background: linear-gradient(135deg, var(--gold-yellow), #E67E22);
+            color: white;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 16px rgba(243, 156, 18, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-badge:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .achievement-locked {
+            background: #BDC3C7;
+            box-shadow: 0 4px 16px rgba(189, 195, 199, 0.3);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #E8E8E8;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--tomato-red), #C0392B);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-red-400 to-red-500 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">🍅</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">番茄钟</span>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 font-medium">首页</a>
+                    <a href="stats.html" class="nav-link text-red-500 font-medium">统计</a>
+                    <a href="settings.html" class="nav-link text-gray-700 font-medium">设置</a>
+                    <a href="about.html" class="nav-link text-gray-700 font-medium">关于</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 页面标题 -->
+        <section class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">专注统计</h1>
+            <p class="text-gray-600">查看你的专注数据和成长轨迹</p>
+        </section>
+
+        <!-- 概览统计 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="stats-card text-center">
+                <div class="text-3xl mb-2">🎯</div>
+                <div class="text-2xl font-bold text-gray-800 mb-1" id="total-sessions">0</div>
+                <div class="text-sm text-gray-600">总番茄钟数</div>
+            </div>
+            <div class="stats-card text-center">
+                <div class="text-3xl mb-2">⏰</div>
+                <div class="text-2xl font-bold text-gray-800 mb-1" id="total-hours">0</div>
+                <div class="text-sm text-gray-600">专注小时数</div>
+            </div>
+            <div class="stats-card text-center">
+                <div class="text-3xl mb-2">🔥</div>
+                <div class="text-2xl font-bold text-gray-800 mb-1" id="streak-days">0</div>
+                <div class="text-sm text-gray-600">连续天数</div>
+            </div>
+            <div class="stats-card text-center">
+                <div class="text-3xl mb-2">📈</div>
+                <div class="text-2xl font-bold text-gray-800 mb-1" id="avg-daily">0</div>
+                <div class="text-sm text-gray-600">日均番茄钟</div>
+            </div>
+        </div>
+
+        <!-- 图表区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- 本周专注趋势 -->
+            <div class="stats-card">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">本周专注趋势</h3>
+                <div id="weekly-chart" class="chart-container"></div>
+            </div>
+            
+            <!-- 专注时段分布 -->
+            <div class="stats-card">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">专注时段分布</h3>
+                <div id="hourly-chart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- 成就系统 -->
+        <div class="stats-card mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-6">成就徽章</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="achievements-grid">
+                <!-- 成就徽章将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 详细统计 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- 月度统计 -->
+            <div class="stats-card">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">本月统计</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">完成番茄钟</span>
+                        <span class="font-semibold" id="monthly-sessions">0 个</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">专注时长</span>
+                        <span class="font-semibold" id="monthly-hours">0 小时</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">完成率</span>
+                        <span class="font-semibold" id="completion-rate">0%</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">平均专注时长</span>
+                        <span class="font-semibold" id="avg-session">25 分钟</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 小组协作统计 -->
+            <div class="stats-card">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">小组协作</h3>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">协作次数</span>
+                        <span class="font-semibold" id="collaboration-count">0 次</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">团队排名</span>
+                        <span class="font-semibold" id="team-ranking">第 1 名</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">激励他人</span>
+                        <span class="font-semibold" id="motivation-count">0 次</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">团队贡献</span>
+                        <span class="font-semibold" id="team-contribution">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-50 border-t border-gray-200 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-600">© 2025 番茄钟协作工具. 专注让每一天都更有价值</p>
+        </div>
+    </footer>
+
+    <script>
+        // 统计数据页面逻辑
+        class StatsPage {
+            constructor() {
+                this.stats = this.loadStats();
+                this.achievements = this.initializeAchievements();
+                this.initializeCharts();
+                this.updateStatsDisplay();
+                this.renderAchievements();
+                this.animateNumbers();
+            }
+            
+            loadStats() {
+                const saved = localStorage.getItem('pomodoroStats');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+                
+                // 生成模拟数据用于演示
+                return {
+                    todayCompleted: Math.floor(Math.random() * 8) + 2,
+                    totalSessions: Math.floor(Math.random() * 200) + 50,
+                    totalTime: Math.floor(Math.random() * 5000) + 1000,
+                    streak: Math.floor(Math.random() * 30) + 1,
+                    achievements: ['first_pomodoro', 'daily_5'],
+                    weeklyData: [3, 5, 2, 7, 4, 6, 8],
+                    hourlyData: [
+                        0, 0, 0, 0, 0, 1, 2, 3, 5, 7, 8, 6,
+                        4, 5, 7, 6, 8, 5, 3, 2, 1, 0, 0, 0
+                    ]
+                };
+            }
+            
+            initializeAchievements() {
+                return [
+                    { id: 'first_pomodoro', name: '初次专注', description: '完成第一个番茄钟', icon: '🎯', unlocked: true },
+                    { id: 'daily_5', name: '今日达人', description: '一天完成5个番茄钟', icon: '🏆', unlocked: true },
+                    { id: 'streak_7', name: '专注一周', description: '连续7天使用番茄钟', icon: '🔥', unlocked: false },
+                    { id: 'total_100', name: '百折不挠', description: '累计完成100个番茄钟', icon: '💯', unlocked: false },
+                    { id: 'early_bird', name: '早起鸟儿', description: '早上6点前开始专注', icon: '🌅', unlocked: false },
+                    { id: 'night_owl', name: '夜猫子', description: '晚上11点后还在专注', icon: '🦉', unlocked: false },
+                    { id: 'team_player', name: '团队合作', description: '与他人协作10次', icon: '👥', unlocked: false },
+                    { id: 'motivator', name: '激励大师', description: '激励他人20次', icon: '💪', unlocked: false },
+                    { id: 'perfectionist', name: '完美主义', description: '连续10天完成计划', icon: '⭐', unlocked: false },
+                    { id: 'marathon', name: '马拉松', description: '单日专注超过4小时', icon: '🏃', unlocked: false },
+                    { id: 'zen_master', name: '禅宗大师', description: '连续专注30天', icon: '🧘', unlocked: false },
+                    { id: 'productivity_guru', name: '效率专家', description: '累计专注1000小时', icon: '📈', unlocked: false }
+                ];
+            }
+            
+            initializeCharts() {
+                this.initWeeklyChart();
+                this.initHourlyChart();
+            }
+            
+            initWeeklyChart() {
+                const chart = echarts.init(document.getElementById('weekly-chart'));
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        borderColor: '#E74C3C',
+                        textStyle: { color: '#2C3E50' }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                        axisLine: { lineStyle: { color: '#BDC3C7' } },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#7F8C8D' }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#7F8C8D' },
+                        splitLine: { lineStyle: { color: '#ECF0F1' } }
+                    },
+                    series: [{
+                        data: this.stats.weeklyData,
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: { color: '#E74C3C', width: 3 },
+                        itemStyle: { color: '#E74C3C' },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: 'rgba(231, 76, 60, 0.3)' },
+                                    { offset: 1, color: 'rgba(231, 76, 60, 0.05)' }
+                                ]
+                            }
+                        }
+                    }]
+                };
+                
+                chart.setOption(option);
+                
+                // 响应式
+                window.addEventListener('resize', () => chart.resize());
+            }
+            
+            initHourlyChart() {
+                const chart = echarts.init(document.getElementById('hourly-chart'));
+                
+                const hours = Array.from({length: 24}, (_, i) => `${i}:00`);
+                
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        borderColor: '#2ECC71',
+                        textStyle: { color: '#2C3E50' }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: hours,
+                        axisLine: { lineStyle: { color: '#BDC3C7' } },
+                        axisTick: { show: false },
+                        axisLabel: { 
+                            color: '#7F8C8D',
+                            interval: 3
+                        }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#7F8C8D' },
+                        splitLine: { lineStyle: { color: '#ECF0F1' } }
+                    },
+                    series: [{
+                        data: this.stats.hourlyData,
+                        type: 'bar',
+                        itemStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0, y: 0, x2: 0, y2: 1,
+                                colorStops: [
+                                    { offset: 0, color: '#2ECC71' },
+                                    { offset: 1, color: '#27AE60' }
+                                ]
+                            }
+                        },
+                        barWidth: '60%'
+                    }]
+                };
+                
+                chart.setOption(option);
+                
+                // 响应式
+                window.addEventListener('resize', () => chart.resize());
+            }
+            
+            updateStatsDisplay() {
+                document.getElementById('total-sessions').textContent = this.stats.totalSessions;
+                document.getElementById('total-hours').textContent = Math.floor(this.stats.totalTime / 60);
+                document.getElementById('streak-days').textContent = this.stats.streak;
+                document.getElementById('avg-daily').textContent = Math.floor(this.stats.totalSessions / 30);
+                
+                // 月度统计
+                document.getElementById('monthly-sessions').textContent = `${Math.floor(this.stats.totalSessions / 12)} 个`;
+                document.getElementById('monthly-hours').textContent = `${Math.floor(this.stats.totalTime / 60 / 12)} 小时`;
+                document.getElementById('completion-rate').textContent = `${Math.floor(Math.random() * 20) + 80}%`;
+                
+                // 小组协作统计（模拟数据）
+                document.getElementById('collaboration-count').textContent = `${Math.floor(Math.random() * 50) + 20} 次`;
+                document.getElementById('motivation-count').textContent = `${Math.floor(Math.random() * 30) + 10} 次`;
+                document.getElementById('team-contribution').textContent = `${Math.floor(Math.random() * 20) + 30}%`;
+            }
+            
+            renderAchievements() {
+                const container = document.getElementById('achievements-grid');
+                container.innerHTML = '';
+                
+                this.achievements.forEach(achievement => {
+                    const div = document.createElement('div');
+                    div.className = 'text-center';
+                    
+                    const badgeClass = achievement.unlocked ? 'achievement-badge' : 'achievement-badge achievement-locked';
+                    
+                    div.innerHTML = `
+                        <div class="${badgeClass} mx-auto mb-2">
+                            ${achievement.icon}
+                        </div>
+                        <div class="font-medium text-gray-800 text-sm mb-1">${achievement.name}</div>
+                        <div class="text-xs text-gray-600">${achievement.description}</div>
+                    `;
+                    
+                    container.appendChild(div);
+                });
+            }
+            
+            animateNumbers() {
+                const animateValue = (element, start, end, duration) => {
+                    const startTimestamp = performance.now();
+                    const step = (timestamp) => {
+                        const elapsed = timestamp - startTimestamp;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const value = Math.floor(progress * (end - start) + start);
+                        element.textContent = value;
+                        
+                        if (progress < 1) {
+                            requestAnimationFrame(step);
+                        }
+                    };
+                    requestAnimationFrame(step);
+                };
+                
+                // 动画显示数字
+                setTimeout(() => {
+                    animateValue(document.getElementById('total-sessions'), 0, this.stats.totalSessions, 2000);
+                    animateValue(document.getElementById('total-hours'), 0, Math.floor(this.stats.totalTime / 60), 2000);
+                    animateValue(document.getElementById('streak-days'), 0, this.stats.streak, 2000);
+                    animateValue(document.getElementById('avg-daily'), 0, Math.floor(this.stats.totalSessions / 30), 2000);
+                }, 500);
+            }
+        }
+        
+        // 初始化统计页面
+        document.addEventListener('DOMContentLoaded', () => {
+            new StatsPage();
+        });
+    </script>
+</body>
+</html>
